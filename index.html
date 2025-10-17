@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nour Galaxy</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .space {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    #nourContainer {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(60, 1fr);
+      grid-template-rows: repeat(20, 1fr);
+      gap: 3px;
+      width: 90vw;
+      max-width: 800px;
+      height: 40vh;
+      z-index: 2;
+    }
+
+    .star {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: fadeIn 10s forwards;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0.5); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .galaxy-button {
+      background: linear-gradient(45deg, #004e92, #000428);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      box-shadow: 0 0 30px #004e92;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 2rem;
+      transition: transform 0.3s ease;
+    }
+
+    .galaxy-button::before {
+      content: "❤️";
+      font-size: 1.4rem;
+    }
+
+    .galaxy-button:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px #004e92; }
+      50% { box-shadow: 0 0 30px #00cfff; }
+      100% { box-shadow: 0 0 10px #004e92; }
+    }
+
+    #message {
+      font-size: 1.6rem;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 2s ease-in;
+      z-index: 4;
+      color: purple;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="galaxyCanvas"></canvas>
+  <div class="space">
+    <button class="galaxy-button" id="galaxyBtn" onclick="showNour()">اضغط لرؤية أجمل شخص في العالم</button>
+    <div id="nourContainer"></div>
+    <div id="message"> ❤️❤️❤️❤️مرحباً بكِ يا نور، أنتي أجمل شخص في العالم</div>
+  </div>
+
+  <script>
+    // خلفية نجوم زرقاء متحركة
+    const canvas = document.getElementById('galaxyCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createStars(count) {
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 1.5 + 0.5,
+          speed: Math.random() * 0.5 + 0.2
+        });
+      }
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00cfff';
+      for (let star of stars) {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+        star.y += star.speed;
+        if (star.y > canvas.height) {
+          star.y = 0;
+          star.x = Math.random() * canvas.width;
+        }
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    resizeCanvas();
+    createStars(300);
+    drawStars();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      createStars(300);
+    });
+
+    // رسم كلمة Nour بنقاط
+    function showNour() {
+      document.getElementById('galaxyBtn').style.display = 'none';
+      const container = document.getElementById('nourContainer');
+      container.innerHTML = '';
+      let delay = 0;
+
+      const nourMap = new Set([
+        // N
+        "2,5","2,6","2,7","2,8","2,9","3,6","4,7","5,8","6,9","7,5","7,6","7,7","7,8","7,9",
+        // O
+        "10,5","10,6","10,7","10,8","10,9","11,5","11,9","12,5","12,9","13,5","13,9","14,5","14,6","14,7","14,8","14,9",
+        // U
+        "17,5","17,6","17,7","17,8","17,9","18,9","19,9","20,5","20,6","20,7","20,8","20,9",
+        // R (مضبوط ومبيت + نقطة إضافية تحت القدم المستقيمة)
+        "23,5","23,6","23,7","23,8","23,9","23,10",
+        "24,5","25,5","26,6","25,7","24,7",
+        "24,8","25,9","26,10"
+      ]);
+
+      for (let y = 0; y < 20; y++) {
+        for (let x = 0; x < 60; x++) {
+          const key = x + "," + y;
+          if (nourMap.has(key)) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.gridColumnStart = x + 1;
+            star.style.gridRowStart = y + 1;
+
+            const color = Math.random() > 0.5 ? "#ff69b4" : "#ff4444";
+            star.style.backgroundColor = color;
+            star.style.boxShadow = "0 0 6px " + color;
+
+            star.style.animationDelay = delay + "s";
+            delay += 0.005;
+
+            container.appendChild(star);
+          }
+        }
+      }
+
+      setTimeout(() => {
+        document.getElementById('message').style.opacity = 1;
+      }, 10000);
+    }
+  </script>
+</body>
+</html>
+
